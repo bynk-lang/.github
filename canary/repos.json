@@ -44,7 +44,12 @@
     {
       "repo": "bynk-lang/bynk-guide",
       "kind": "book",
-      "description": "Guide: every chapter listing compiles, formats and builds"
+      "description": "Bynk Guide: every chapter listing compiles, formats and builds"
+    },
+    {
+      "repo": "bynk-lang/testing-with-bynk",
+      "kind": "book",
+      "description": "Testing with Bynk: every chapter listing compiles, formats and builds"
     },
     {
       "repo": "bynk-lang/compat-board",
