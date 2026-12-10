@@ -23,6 +23,13 @@ user adds the workflow.
 The deploy template requires two secrets in the consuming repository or org:
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
+## Sponsorship
+
+[`FUNDING.yml`](FUNDING.yml) adds a **Sponsor** button, linking to
+[GitHub Sponsors for `bynk-lang`](https://github.com/sponsors/bynk-lang), to
+every repository in the organisation that does not have a `FUNDING.yml` of its
+own.
+
 ## Canary
 
 The org-wide canary re-runs the checks of every enrolled example and action

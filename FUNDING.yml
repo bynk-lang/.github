@@ -1,0 +1,4 @@
+# Sponsor button shown on every bynk-lang repository that has no FUNDING.yml
+# of its own. See
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
+github: bynk-lang
