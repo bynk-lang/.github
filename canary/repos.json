@@ -42,9 +42,9 @@
       "description": "Showcase: small projects, one language feature each, checked project by project"
     },
     {
-      "repo": "bynk-lang/bynk-guide",
+      "repo": "bynk-lang/building-with-bynk",
       "kind": "book",
-      "description": "Bynk Guide: every chapter listing compiles, formats and builds"
+      "description": "Building with Bynk: every chapter listing compiles, formats and builds"
     },
     {
       "repo": "bynk-lang/testing-with-bynk",
