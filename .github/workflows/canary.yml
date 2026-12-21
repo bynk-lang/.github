@@ -52,7 +52,8 @@ on:
         description: >-
           The result of checks the caller ran in its own jobs, at the same
           version (pass `needs.<job>.result`). Anything but `success` or
-          `skipped` makes the canary fail, so one `canary` issue covers both.
+          `skipped` makes the canary fail, so one `canary` issue covers both;
+          `cancelled` is inconclusive when no runner took the cancelled jobs.
           Empty (the default) when the caller runs no checks of its own.
         type: string
         default: ""
@@ -113,7 +114,7 @@ on:
         required: false
     outputs:
       result:
-        description: '"pass" or "fail".'
+        description: '"pass", "fail", or "inconclusive" when the caller''s checks never got a runner.'
         value: ${{ jobs.result.outputs.result }}
       bynk-version:
         description: The exact Bynk version tested, bare ("0.303.4").
@@ -211,6 +212,16 @@ jobs:
       result: ${{ steps.decide.outputs.result }}
       bynk-version: ${{ steps.decide.outputs.bynk-version }}
     steps:
+      - name: Fetch the canary scripts
+        if: needs.checks.result != 'cancelled'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: bynk-lang/.github
+          ref: ${{ inputs.canary-ref }}
+          path: .bynk-canary
+          sparse-checkout: canary/scripts
+          persist-credentials: false
+
       # If the checks job failed outright (say, setup-bynk could not install
       # the version), there is no outcome: that is a fail, at the version asked for.
       - name: Decide
@@ -221,12 +232,27 @@ jobs:
           RESOLVED: ${{ needs.checks.outputs.bynk-version }}
           REQUESTED: ${{ inputs.version }}
           UPSTREAM: ${{ inputs.upstream-result }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
           COMMIT_SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           result="${OUTCOME:-fail}"
           [ "$CHECKS" = success ] || result=fail
-          case "$UPSTREAM" in ""|success|skipped) ;; *) result=fail ;; esac
+          # A caller's job that no runner picked up is cancelled too. That says
+          # nothing about Bynk, so it is neither a pass nor a fail.
+          case "$UPSTREAM" in
+            ""|success|skipped) ;;
+            cancelled)
+              if [ "$result" = pass ]; then
+                result="$(.bynk-canary/canary/scripts/cancelled.sh || echo fail)"
+              fi ;;
+            *) result=fail ;;
+          esac
+          if [ "$result" = inconclusive ]; then
+            echo "::warning::Some of the caller's checks never got a runner, so this run says nothing about Bynk. Re-run its failed jobs to get a result."
+          fi
           version="${RESOLVED:-${REQUESTED#v}}"
           {
             echo "result=${result}"
@@ -243,18 +269,10 @@ jobs:
             echo "| Run | ${RUN_URL} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Fetch the canary scripts
-        if: needs.checks.result != 'cancelled'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: bynk-lang/.github
-          ref: ${{ inputs.canary-ref }}
-          path: .bynk-canary
-          sparse-checkout: canary/scripts
-          persist-credentials: false
-
       - name: Issue
-        if: inputs.open-issue && needs.checks.result != 'cancelled'
+        if: >-
+          inputs.open-issue && needs.checks.result != 'cancelled'
+          && steps.decide.outputs.result != 'inconclusive'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -265,7 +283,9 @@ jobs:
         run: .bynk-canary/canary/scripts/issue.sh "$RESULT"
 
       - name: Report
-        if: needs.checks.result != 'cancelled' && inputs.report
+        if: >-
+          inputs.report && needs.checks.result != 'cancelled'
+          && steps.decide.outputs.result != 'inconclusive'
         continue-on-error: true
         env:
           BOARD_URL: ${{ inputs.board-url }}
