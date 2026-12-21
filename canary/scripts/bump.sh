@@ -49,7 +49,7 @@ marked_files() {
 }
 
 cmd_apply() {
-  local tag="${1:?usage: bump.sh apply <tag>}" pinned bare newest file
+  local tag="${1:?usage: bump.sh apply <tag>}" pinned bare base newest file
   out changed false
   bare="${tag#v}"
   if ! [[ "$bare" =~ ^${semver}$ ]]; then
@@ -63,8 +63,13 @@ cmd_apply() {
   pinned="$(tr -d '[:space:]' <"$PIN")"
   [[ "${pinned#v}" =~ ^${semver}([-+][0-9A-Za-z.-]+)?$ ]] \
     || die "${PIN} must hold an exact version, not '${pinned}'"
-  newest="$(printf '%s\n%s\n' "${pinned#v}" "$bare" | sort -V | tail -n1)"
-  if [ "${pinned#v}" = "$bare" ] || [ "$newest" != "$bare" ]; then
+  # A pre-release pin (1.0.0-rc.26) is older than the final release it leads to
+  # (1.0.0), which `sort -V` puts the other way round. So compare the pin
+  # without its suffix, and let an equal one through when it had a pre-release.
+  base="${pinned#v}"
+  base="${base%%[-+]*}"
+  newest="$(printf '%s\n%s\n' "$base" "$bare" | sort -V | tail -n1)"
+  if [ "$newest" != "$bare" ] || { [ "$base" = "$bare" ] && [[ "${pinned%%+*}" != *-* ]]; }; then
     echo "::notice::${PIN} is ${pinned}; Bynk ${bare} is not newer"
     return 0
   fi

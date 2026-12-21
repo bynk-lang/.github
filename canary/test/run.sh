@@ -22,7 +22,7 @@ t() {
   work="$(mktemp -d)"
   export FAKE_GH_LOG="$work/gh.log" GITHUB_OUTPUT="$work/output" GITHUB_STEP_SUMMARY="$work/summary"
   : >"$FAKE_GH_LOG"
-  unset FAKE_ISSUES FAKE_LABEL FAKE_LATEST FAKE_RELEASES FAKE_FAIL_REPOS FAKE_PULLS FAKE_AUTOMERGE_FAIL FAKE_COMPARE FILTER
+  unset FAKE_ISSUES FAKE_LABEL FAKE_LATEST FAKE_RELEASES FAKE_FAIL_REPOS FAKE_PULLS FAKE_AUTOMERGE_FAIL FAKE_COMPARE FAKE_JOBS FILTER
   unset ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN BOARD_URL FAKE_TOKEN FAKE_TOKEN_FAIL FAKE_CURL_FAIL
 }
 
@@ -30,6 +30,39 @@ called()     { grep -qF -- "$1" "$FAKE_GH_LOG" || nope "expected a call matching
 not_called() { if grep -qF -- "$1" "$FAKE_GH_LOG"; then nope "unexpected call matching '$1'"; fi; }
 calls()      { local n; n="$(grep -cF -- "$1" "$FAKE_GH_LOG" || true)"; [ "$n" = "$2" ] || nope "expected $2 calls matching '$1', got $n"; }
 status()     { [ "$1" = "$2" ] || nope "exit status $1, expected $2"; }
+
+# --- cancelled.sh -----------------------------------------------------------
+
+# <expected word> <jobs JSON, or empty for an API error>
+cancelled() {
+  local got
+  got="$(REPO=o/r RUN_ID=1 FAKE_JOBS="$2" "$scripts/cancelled.sh" 2>"$work/stderr")"; status $? 0
+  [ "$got" = "$1" ] || nope "said '$got', expected '$1'"
+}
+never='{"conclusion":"cancelled","runner_id":0,"steps":[]}'
+began='{"conclusion":"cancelled","runner_id":7,"steps":[{"name":"Set up job"}]}'
+passed='{"conclusion":"success","runner_id":8,"steps":[{"name":"Set up job"}]}'
+failed='{"conclusion":"failure","runner_id":9,"steps":[{"name":"Set up job"}]}'
+running='{"conclusion":null,"runner_id":10,"steps":[]}'
+
+t "a job no runner picked up is inconclusive"
+cancelled inconclusive "{\"jobs\":[$passed,$never,$running]}"
+called "repos/o/r/actions/runs/1/jobs"
+ok
+
+t "a job cancelled after it started is a failure"
+cancelled fail "{\"jobs\":[$never,$began]}"
+ok
+
+t "a failed job beside one that never started is a failure"
+cancelled fail "{\"jobs\":[$never,$failed]}"
+ok
+
+t "no cancelled job, or no answer, is a failure"
+cancelled fail "{\"jobs\":[$passed]}"
+cancelled fail ""
+grep -q "^::warning::could not read" "$work/stderr" || nope "no warning"
+ok
 
 # --- issue.sh ---------------------------------------------------------------
 
@@ -301,6 +334,23 @@ t "versions compare as versions, not strings"
 checkout v0.99.0
 apply v0.100.0; status $? 0
 out "changed=true"
+ok
+
+t "a pre-release pin moves to its final release, and to a later one"
+for to in 1.0.0 1.0.1 1.1.0; do
+  checkout v1.0.0-rc.26
+  : >"$GITHUB_OUTPUT"
+  apply "v$to"; status $? 0
+  [ "$(pinned)" = "v$to" ] || nope "BYNK_VERSION is $(pinned), not v$to"
+  out "changed=true"; out "from=1.0.0-rc.26"; out "to=$to"
+done
+ok
+
+t "a pre-release pin does not go back to an older final release"
+checkout v1.0.0-rc.26
+apply v0.940.0; status $? 0
+out "changed=false"
+[ "$(pinned)" = v1.0.0-rc.26 ] || nope "BYNK_VERSION is $(pinned)"
 ok
 
 t "no BYNK_VERSION warns and changes nothing"

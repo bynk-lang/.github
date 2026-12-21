@@ -80,7 +80,8 @@ or a line the marker can't reach), a later canary run for the same release
 leaves the branch alone, with a notice, rather than pushing over it. A branch
 with only the bot's commits is rebuilt on the current default branch.
 
-A pre-release, the release already pinned, or an older one does nothing. A
+A pre-release, the release already pinned, or an older one does nothing. A pin
+on a pre-release (`v1.0.0-rc.26`) moves to its final release (`v1.0.0`). A
 repository with `bump: true` but no `BYNK_VERSION` gets a warning. A release
 that fails the canary gets the issue instead, and its pin stays put until
 someone fixes the break and a later pass proposes it.
@@ -114,7 +115,7 @@ warns and skips.
 | `deploy-dry-run` | `false` | Also run `bynk-deploy@v2` with `dry-run: "true"`. This is offline, so it needs no Cloudflare credentials. |
 | `open-issue` | `true` | Manage the `canary` issue. |
 | `kind` | `example` | The repository's kind in `repos.json` (`example`, `action`, `app` or `book`), sent in the report. |
-| `upstream-result` | empty | The result of checks the caller ran in its own jobs at the same version, as `needs.<job>.result`. Anything but `success` or `skipped` fails the canary; empty means the caller runs none. See [the caller's own checks](#the-callers-own-checks). |
+| `upstream-result` | empty | The result of checks the caller ran in its own jobs at the same version, as `needs.<job>.result`. Anything but `success` or `skipped` fails the canary, except checks [cancelled because no runner took them](#the-callers-own-checks); empty means the caller runs none. See [the caller's own checks](#the-callers-own-checks). |
 | `report` | `true` | Report the result to the compat board, authenticated by the run's GitHub OIDC token. The self-test turns it off. |
 | `board-url` | `https://compat-board.bynk-lang.workers.dev` | Where an OIDC report goes (`<board-url>/v2/runs`), and the token's audience. |
 | `fail-run` | `true` | Fail the run when the checks fail. The self-test turns it off for its deliberately broken fixture. |
@@ -163,6 +164,13 @@ jobs:
       # Name the same commit as `uses:` above (see `canary-ref` in the inputs table).
       canary-ref: a3e43de009be70aef77cb53e54994b824859a58b
 ```
+
+When GitHub has no runner for one of the caller's jobs, it cancels the job, and
+`upstream-result` is `cancelled`. If every cancelled job never started and
+nothing failed, the result is `inconclusive`: the run warns, but opens or closes
+no issue, reports nothing to the board and proposes no bump. Re-run the run's
+failed jobs to get a result. A job cancelled after it started, such as one past
+its time limit, still counts as a failure.
 
 A repository whose only checks are its own (a book's listings, say) sets
 `ci: false` and passes `upstream-result` alone: `canary.yml` still resolves the
