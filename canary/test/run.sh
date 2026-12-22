@@ -64,6 +64,45 @@ cancelled fail ""
 grep -q "^::warning::could not read" "$work/stderr" || nope "no warning"
 ok
 
+# --- canary.yml's Decide step ------------------------------------------------
+
+# The step's own shell, lifted out of the workflow and run beside the scripts.
+decide_dir="$(mktemp -d)"
+awk '/^        id: decide$/ { on = 1 }
+     on && /^        run: \|$/ { body = 1; next }
+     body && /^      - name:/ { exit }
+     body { sub(/^          /, ""); print }' \
+  "$here/../../.github/workflows/canary.yml" > "$decide_dir/decide.sh"
+mkdir -p "$decide_dir/.bynk-canary/canary"
+ln -s "$scripts" "$decide_dir/.bynk-canary/canary/scripts"
+
+# <expected result> <checks result> <checks outcome> <upstream result> <jobs JSON>
+decide() {
+  : > "$work/output"
+  (cd "$decide_dir" && CHECKS="$2" OUTCOME="$3" UPSTREAM="$4" FAKE_JOBS="$5" RESOLVED=1.0.0 REQUESTED=latest \
+    REPO=o/r RUN_ID=1 COMMIT_SHA=abc RUN_URL=u GITHUB_OUTPUT="$work/output" GITHUB_STEP_SUMMARY=/dev/null \
+    bash -e decide.sh >/dev/null 2>&1); status $? 0
+  grep -qx "result=$1" "$work/output" || nope "checks=$2 outcome=$3 upstream=$4: $(head -n 1 "$work/output"), expected $1"
+}
+
+t "a caller's job that never got a runner is inconclusive, abandoned or cancelled"
+decide inconclusive success pass abandoned "{\"jobs\":[$passed,$never]}"
+decide inconclusive success pass cancelled "{\"jobs\":[$passed,$never]}"
+ok
+
+t "an abandoned job doesn't hide a failure"
+decide fail success pass abandoned "{\"jobs\":[$failed,$never]}"
+decide fail success fail abandoned "{\"jobs\":[$passed,$never]}"
+ok
+
+t "the caller's result otherwise passes or fails the canary"
+decide pass success pass "" ""
+decide pass success pass success ""
+decide pass success pass skipped ""
+decide fail success pass failure ""
+decide fail failure "" success ""
+ok
+
 # --- issue.sh ---------------------------------------------------------------
 
 export REPO=bynk-lang/example BYNK_VERSION=0.303.4 COMMIT_SHA=abc123 RUN_URL=https://github.com/bynk-lang/example/actions/runs/1

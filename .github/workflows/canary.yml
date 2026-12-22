@@ -53,7 +53,8 @@ on:
           The result of checks the caller ran in its own jobs, at the same
           version (pass `needs.<job>.result`). Anything but `success` or
           `skipped` makes the canary fail, so one `canary` issue covers both;
-          `cancelled` is inconclusive when no runner took the cancelled jobs.
+          `cancelled` or `abandoned` is inconclusive when no runner took the
+          cancelled jobs.
           Empty (the default) when the caller runs no checks of its own.
         type: string
         default: ""
@@ -213,7 +214,7 @@ jobs:
       bynk-version: ${{ steps.decide.outputs.bynk-version }}
     steps:
       - name: Fetch the canary scripts
-        if: needs.checks.result != 'cancelled'
+        if: needs.checks.result != 'cancelled' && needs.checks.result != 'abandoned'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: bynk-lang/.github
@@ -240,11 +241,12 @@ jobs:
         run: |
           result="${OUTCOME:-fail}"
           [ "$CHECKS" = success ] || result=fail
-          # A caller's job that no runner picked up is cancelled too. That says
-          # nothing about Bynk, so it is neither a pass nor a fail.
+          # A caller's job that no runner picked up is `abandoned` here (and
+          # `cancelled` in the API). That says nothing about Bynk, so it is
+          # neither a pass nor a fail.
           case "$UPSTREAM" in
             ""|success|skipped) ;;
-            cancelled)
+            cancelled|abandoned)
               if [ "$result" = pass ]; then
                 result="$(.bynk-canary/canary/scripts/cancelled.sh || echo fail)"
               fi ;;
@@ -271,7 +273,7 @@ jobs:
 
       - name: Issue
         if: >-
-          inputs.open-issue && needs.checks.result != 'cancelled'
+          inputs.open-issue && needs.checks.result != 'cancelled' && needs.checks.result != 'abandoned'
           && steps.decide.outputs.result != 'inconclusive'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -284,7 +286,7 @@ jobs:
 
       - name: Report
         if: >-
-          inputs.report && needs.checks.result != 'cancelled'
+          inputs.report && needs.checks.result != 'cancelled' && needs.checks.result != 'abandoned'
           && steps.decide.outputs.result != 'inconclusive'
         continue-on-error: true
         env:

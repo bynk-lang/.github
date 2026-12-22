@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# cancelled.sh — decide what a cancelled `upstream-result` means.
+# cancelled.sh — decide what a cancelled or abandoned `upstream-result` means.
 #
-# GitHub cancels a job that no runner picked up in time, which says nothing
-# about Bynk. It also cancels one that ran past its time limit, which may well
-# be a Bynk release that hangs. This tells the two apart from the run's jobs,
+# GitHub drops a job that no runner picked up in time, which says nothing about
+# Bynk. `needs.<job>.result` calls that `abandoned`; the API calls it
+# `cancelled`. It also cancels a job that ran past its time limit, which may
+# well be a Bynk release that hangs. This tells the two apart from the run's jobs,
 # and prints one word:
 #
 #   inconclusive   every cancelled job never started, and no job failed
