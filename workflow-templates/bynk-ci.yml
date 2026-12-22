@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: bynk-lang/bynk-ci@16971dbe8db701e2cd3905f68f9e2f50e84ab366 # v1.2.1
+      - uses: bynk-lang/bynk-ci@50314b64572daea2927e85de309f2359ec108dc6 # v2.0.1
         with:
           version: latest   # pin an exact version for reproducible CI
           source: src
