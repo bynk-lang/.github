@@ -165,8 +165,8 @@ jobs:
       canary-ref: a3e43de009be70aef77cb53e54994b824859a58b
 ```
 
-When GitHub has no runner for one of the caller's jobs, it cancels the job, and
-`upstream-result` is `cancelled`. If every cancelled job never started and
+When GitHub has no runner for one of the caller's jobs, it drops the job, and
+`upstream-result` is `abandoned` or `cancelled`. If every cancelled job never started and
 nothing failed, the result is `inconclusive`: the run warns, but opens or closes
 no issue, reports nothing to the board and proposes no bump. Re-run the run's
 failed jobs to get a result. A job cancelled after it started, such as one past
