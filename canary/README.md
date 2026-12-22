@@ -133,7 +133,7 @@ for them.
 
 ### bynk-ci and directories
 
-`bynk-ci@v1` passes `source` to `bynk fmt --check`. `bynk fmt` accepts a
+`bynk-ci` passes `source` to `bynk fmt --check`. `bynk fmt` accepts a
 directory from **Bynk 0.307.0** ([bynk-lang/bynk#1753](https://github.com/bynk-lang/bynk/issues/1753)),
 and checks the same files `bynk check` does. Before 0.307.0 it took files only,
 so a run pinned to an older version with a directory `source` fails its format
