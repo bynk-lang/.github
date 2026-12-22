@@ -32,6 +32,11 @@
       "description": "Example template: the starter every new example begins from"
     },
     {
+      "repo": "bynk-lang/starter",
+      "kind": "example",
+      "description": "Starter: the guestbook project newcomers copy to begin with Bynk"
+    },
+    {
       "repo": "bynk-lang/shop",
       "kind": "example",
       "description": "Shop: four contexts over Service Bindings and events, with end-to-end scenarios"
