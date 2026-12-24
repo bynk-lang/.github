@@ -7,8 +7,8 @@ instead.
 
 ## Supported versions
 
-Bynk is pre-1.0 and ships from a single moving release line: only the **latest
-released version** of each project receives security fixes. If you are affected
+Bynk ships from a single moving release line: only the **latest released
+version** of each project receives security fixes. If you are affected
 by a security issue, upgrade to the most recent release first.
 
 ## Reporting a vulnerability
