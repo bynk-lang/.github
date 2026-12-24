@@ -16,7 +16,11 @@
 # take it as version-file). A version that can't come from that file, in a
 # README sample or a book's metadata say, sits on a line that also says
 # `bynk-pin`; apply rewrites the first version on each such line, and leaves
-# every other version alone.
+# every other version alone. A repository that keeps its pin in another file
+# names it in PIN_FILE; what that file holds is the same.
+#
+# Environment for both:
+#   PIN_FILE     the pin's file, relative to the root (default BYNK_VERSION)
 #
 # Environment for propose:
 #   REPO         owner/name (required)
@@ -33,7 +37,7 @@
 set -euo pipefail
 
 GH="${GH:-gh}"
-PIN=BYNK_VERSION
+PIN="${PIN_FILE:-BYNK_VERSION}"
 MARKER=bynk-pin
 PREFIX=canary/bynk-
 

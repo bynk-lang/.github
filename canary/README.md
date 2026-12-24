@@ -121,6 +121,7 @@ warns and skips.
 | `fail-run` | `true` | Fail the run when the checks fail. The self-test turns it off for its deliberately broken fixture. |
 | `bump` | `false` | Propose moving `BYNK_VERSION` to a newer release that passes. See [pin bumps](#pin-bumps). Needs the two bump secrets passed by name (see [pin bumps](#pin-bumps)). |
 | `bump-auto-merge` | `false` | Turn on auto-merge for the bump pull request. |
+| `pin-file` | `BYNK_VERSION` | The file `bump` moves, for a repository that keeps its Bynk version in another one. It holds one exact version too. |
 | `canary-ref` | `v1` | The ref of this repository to take `scripts/` from. A reusable workflow cannot see the ref it was called at, so keep this in step with the `@ref` you call. |
 
 The secrets `BUMP_APP_ID` and `BUMP_APP_KEY` are the bump App's, which the
