@@ -459,6 +459,7 @@ t "auto-merge is turned on when asked"
 checkout v0.300.0
 apply v0.305.0 && AUTO_MERGE=true propose 0.300.0 0.305.0; status $? 0
 called "graphql -f query=mutation"
+called "mergeMethod: SQUASH"
 called "-f id=PR_node12"
 ok
 
