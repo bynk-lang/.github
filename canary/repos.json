@@ -85,6 +85,16 @@
       "repo": "bynk-lang/github-hooks",
       "kind": "app",
       "description": "GitHub App webhooks: records deliveries, read API, welcomes, live CI and PR flow dashboards"
+    },
+    {
+      "repo": "bynk-lang/bsky-stats",
+      "kind": "example",
+      "description": "Bluesky stats: a cron collector over D1, with a typed-HTML dashboard"
+    },
+    {
+      "repo": "bynk-lang/registry",
+      "kind": "app",
+      "description": "Package registry: the service's tests and end-to-end checks on the released toolchain"
     }
   ]
 }
