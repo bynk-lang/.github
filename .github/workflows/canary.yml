@@ -91,6 +91,12 @@ on:
           checks pass. Needs "Allow auto-merge" in the repository's settings.
         type: boolean
         default: false
+      pin-file:
+        description: >-
+          The file `bump` moves, for a repository that keeps its Bynk version
+          in another file than BYNK_VERSION. It holds one exact version too.
+        type: string
+        default: BYNK_VERSION
       canary-ref:
         description: >-
           The ref of bynk-lang/.github to take the issue and report scripts
@@ -367,6 +373,7 @@ jobs:
         id: apply
         env:
           BYNK_VERSION: ${{ needs.result.outputs.bynk-version }}
+          PIN_FILE: ${{ inputs.pin-file }}
         run: .bynk-canary/canary/scripts/bump.sh apply "$BYNK_VERSION"
 
       - name: Open or update the bump pull request
@@ -380,6 +387,7 @@ jobs:
           TO: ${{ steps.apply.outputs.to }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           AUTO_MERGE: ${{ inputs.bump-auto-merge }}
+          PIN_FILE: ${{ inputs.pin-file }}
         run: |
           uid="$(gh api "users/${APP_SLUG}[bot]" --jq .id)"
           BOT_NAME="${APP_SLUG}[bot]" BOT_EMAIL="${uid}+${APP_SLUG}[bot]@users.noreply.github.com" \

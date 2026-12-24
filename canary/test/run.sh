@@ -399,6 +399,17 @@ out "changed=false"
 grep -q "^::warning::bump is on, but there is no BYNK_VERSION" "$work/stdout" || nope "no warning: $(cat "$work/stdout")"
 ok
 
+t "PIN_FILE names another pin, and BYNK_VERSION is left alone"
+checkout v0.300.0
+(cd "$work/repo" && echo v0.300.0 >bynk-toolchain && git add -A && git commit -qm pin && git push -q origin main)
+export PIN_FILE=bynk-toolchain
+apply v0.305.0 && propose 0.300.0 0.305.0; status $? 0
+unset PIN_FILE
+[ "$(git -C "$work/origin.git" show canary/bynk-v0.305.0:bynk-toolchain)" = v0.305.0 ] || nope "the pushed branch has no bump"
+[ "$(git -C "$work/origin.git" show canary/bynk-v0.305.0:BYNK_VERSION)" = v0.300.0 ] || nope "BYNK_VERSION moved too"
+called "\`bynk-toolchain\`: 0.300.0 → 0.305.0"
+ok
+
 t "a BYNK_VERSION that is not a version fails"
 checkout latest
 apply v0.305.0; status $? 1
