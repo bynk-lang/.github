@@ -70,10 +70,10 @@ release newer than `BYNK_VERSION`, the bump job:
    the new version, because the App's push starts them;
 4. closes any bump pull request for an older release as superseded, and
    deletes its branch;
-5. with `bump-auto-merge: true`, turns on auto-merge, so the pull request
-   merges once its checks pass. That needs "Allow auto-merge" in the
-   repository's settings; without it, the job warns and the pull request
-   waits for a person.
+5. with `bump-auto-merge: true`, turns on auto-merge, so the pull request is
+   squash-merged once its checks pass. That needs "Allow auto-merge" and
+   squash merging in the repository's settings; without them, the job warns
+   and the pull request waits for a person.
 
 If someone has pushed to an open bump's branch (a fix the release needs, say,
 or a line the marker can't reach), a later canary run for the same release

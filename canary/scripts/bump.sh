@@ -150,14 +150,16 @@ A newer release that passes replaces this pull request with its own."
     read -r number url node <<<"$created"
     echo "::notice::Opened ${url}"
     if [ "${AUTO_MERGE:-false}" = true ]; then
-      # Needs "Allow auto-merge" in the repository's settings; without it,
-      # the pull request waits for a person, which is the safe failure.
+      # Needs "Allow auto-merge" and squash merging in the repository's
+      # settings; without them, the pull request waits for a person, which is
+      # the safe failure. The method is named because GitHub's default, a merge
+      # commit, is refused where merge commits are off.
       # shellcheck disable=SC2016 # $id is GraphQL's variable, not the shell's
-      if api graphql -f query='mutation($id: ID!) { enablePullRequestAutoMerge(input: {pullRequestId: $id}) { clientMutationId } }' \
+      if api graphql -f query='mutation($id: ID!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) { clientMutationId } }' \
           -f id="$node" >/dev/null; then
         echo "Auto-merge is on for #${number}"
       else
-        echo "::warning::Could not turn on auto-merge for #${number}; is \"Allow auto-merge\" set in the repository's settings?"
+        echo "::warning::Could not turn on auto-merge for #${number}; are \"Allow auto-merge\" and squash merging on in the repository's settings?"
       fi
     fi
   fi
