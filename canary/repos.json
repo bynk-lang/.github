@@ -47,6 +47,11 @@
       "description": "Showcase: small projects, one language feature each, checked project by project"
     },
     {
+      "repo": "bynk-lang/turn-up",
+      "kind": "example",
+      "description": "Turn up: the code for the blog series Build it with Bynk, one project per part"
+    },
+    {
       "repo": "bynk-lang/building-with-bynk",
       "kind": "book",
       "description": "Building with Bynk: every chapter listing compiles, formats and builds"
